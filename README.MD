@@ -7,6 +7,10 @@ universe. This specialized RAG implementation combines advanced vector search ca
 prompts to create an erudite conversational companion for exploring Borgesian themes, symbolism, and literary
 techniques.
 
+## Official Publication
+
+* [The Librarian: Domain-Specialized RAG Architecture for Literary Analysis](https://app.readytensor.ai/publications/the-librarian-domain-specialized-rag-architecture-for-literary-analysis-a5JYVWRZcIL3)
+
 ## Architecture Overview
 
 ### Core Design Philosophy
