@@ -38,7 +38,7 @@ employs a hybrid architecture that prioritizes both technical performance and in
 **Dependencies & Versions:**
 
 - **ChromaDB 1.0.12**: Modern vector database with excellent Python integration
-- **LangChain 0.2.16**: Orchestration framework for LLM applications
+- **LangChain Core and LangChain OpenAI**: Prompt templates and chat model integration
 - **Sentence Transformers 2.7.0**: State-of-the-art semantic embeddings
 - **Gradio 4.44.1**: Rapid prototyping framework for ML interfaces
 - **Pydantic 2.8.2**: Runtime type checking and settings management
@@ -115,7 +115,9 @@ query → sentence_transformer → embedding_vector → chromadb_similarity_sear
 - **Model**: `all-MiniLM-L6-v2` (384-dimensional vectors)
 - **Processing**: Local inference eliminates API latency
 - **Optimization**: Batch processing for document indexing
-- **Similarity Metric**: Cosine similarity with configurable thresholds
+- **Similarity Metric**: ChromaDB retrieves up to `TOP_K` candidates using the bundled L2 index.
+  The application ranks them by cosine similarity and keeps scores at or above `SCORE_THRESHOLD`.
+  If none qualify, it asks for a more specific question without calling OpenAI.
 
 **Vector Store Design:**
 
@@ -128,7 +130,7 @@ collection = client.get_collection("borges_stories")
 results = collection.query(
     query_embeddings=[embedding],
     n_results=TOP_K,
-    include=['documents', 'metadatas', 'distances']
+    include=['documents', 'metadatas', 'distances', 'embeddings']
 )
 ```
 
@@ -226,11 +228,20 @@ def get_collection_status() -> Tuple[str, str]:
 
 **Retrieval Tuning:**
 
-```python
-# Precision vs. recall optimization
-TOP_K = 10  # Increase for broader context
-SCORE_THRESHOLD = 0.7  # Lower for more permissive matching
+The default minimum cosine similarity is `0.70`. To try a more permissive search, change
+`SCORE_THRESHOLD` in your local `.env` and restart the app with `python app.py`.
+
+```dotenv
+TOP_K=10
+SCORE_THRESHOLD=0.35
 ```
+
+With the bundled collection and `all-MiniLM-L6-v2`, the best scores in a local run were
+about 0.461 for “La biblioteca de Babel” and 0.389 for “El Aleph”. Neither query returned
+a passage at 0.70. Both returned matches at 0.35. Scores depend on the wording and model.
+Lowering the threshold can include less relevant passages. Increasing `TOP_K` retrieves
+more candidates but does not bypass the cutoff. Restore `SCORE_THRESHOLD=0.70` and
+restart to return to the default.
 
 **Memory Management:**
 

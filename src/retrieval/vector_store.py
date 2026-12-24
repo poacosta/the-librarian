@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 
 import chromadb
-from sentence_transformers import SentenceTransformer
+from sentence_transformers import SentenceTransformer, util
 
 from config.settings import settings
 from src.utils.logger import setup_logger
@@ -40,16 +40,19 @@ class ChromaVectorStore:
             score_threshold: float = None
     ) -> List[Dict[str, Any]]:
         """Perform similarity search on the collection."""
-        k = k or settings.top_k
+        k = settings.top_k if k is None else k
+        threshold = settings.score_threshold if score_threshold is None else score_threshold
+        if k < 1 or not 0 <= threshold <= 1:
+            raise ValueError("k must be positive and score_threshold must be between 0 and 1.")
 
         try:
             embedding_model = self._get_embedding_model()
-            embedding = embedding_model.encode(query).tolist()
+            embedding = embedding_model.encode(query)
 
             results = self.collection.query(
-                query_embeddings=[embedding],
+                query_embeddings=[embedding.tolist()],
                 n_results=k,
-                include=['documents', 'metadatas', 'distances']
+                include=['documents', 'metadatas', 'distances', 'embeddings']
             )
 
             # Format results
@@ -58,15 +61,24 @@ class ChromaVectorStore:
             metadatas = results.get('metadatas', [[]])[0]
             distances = results.get('distances', [[]])[0]
 
-            for i, (doc, metadata, distance) in enumerate(zip(documents, metadatas, distances)):
-                similarity_score = 1.0 - distance if distance is not None else 0.0
+            if not documents:
+                return []
+
+            # The bundled index uses squared L2 distance. Score the candidates
+            # directly so the threshold always refers to cosine similarity.
+            candidates = results['embeddings'][0].astype(embedding.dtype, copy=False)
+            scores = util.cos_sim(embedding, candidates)[0].tolist()
+            for doc, metadata, distance, score in zip(documents, metadatas, distances, scores):
+                if score < threshold:
+                    continue
                 formatted_results.append({
                     "content": doc,
                     "metadata": metadata or {},
-                    "score": similarity_score,
+                    "score": score,
                     "distance": distance
                 })
 
+            formatted_results.sort(key=lambda result: result["score"], reverse=True)
             logger.info(f"Retrieved {len(formatted_results)} documents for query: {query[:50]}...")
             return formatted_results
 
