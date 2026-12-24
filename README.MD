@@ -10,8 +10,11 @@ techniques.
 ## Official Publication
 
 > [!NOTE]
-> I first published the article below on Ready Tensor. The platform [announced its closure for December 30, 2026](https://www.readytensor.ai/shutdown/).
-> I’ve republished the article here so the text and cover image remain available after the shutdown.
+> I first published the article below on Ready Tensor, a platform where developers and researchers
+> shared AI projects and explained how they built them. It also offered hands-on AI courses and certifications.
+>
+> When Ready Tensor [announced it would shut down on December 30, 2026](https://www.readytensor.ai/shutdown/),
+> I republished it here to keep the text and cover image available.
 
 * [The Librarian: Domain-Specialized RAG Architecture for Literary Analysis](docs/publications/the-librarian-rag/README.md)
 
