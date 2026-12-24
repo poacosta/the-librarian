@@ -9,7 +9,7 @@ techniques.
 
 ## Official Publication
 
-* [The Librarian: Domain-Specialized RAG Architecture for Literary Analysis](https://app.readytensor.ai/publications/the-librarian-domain-specialized-rag-architecture-for-literary-analysis-a5JYVWRZcIL3)
+* [The Librarian: Domain-Specialized RAG Architecture for Literary Analysis](docs/publications/the-librarian-rag/README.md)
 
 ## Architecture Overview
 
